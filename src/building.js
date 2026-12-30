@@ -15,6 +15,7 @@ const NS = 44; // half the width of a cylinder
 const bubbles = [
   [1, 'pa', 0, 1, 324, 135, 94, 12],
   [0, 'my', 0, -1, 146, 400, 73, 14],
+  [3, 'tq', 1, 1, 414, 385, 40, 10],
 ];
 // Each wall runs straight down from y0 to y1 past its bubbles (places in the list above), then follows the tail
 const walls = [
@@ -23,7 +24,7 @@ const walls = [
   [234, 290, 290, 'C234 212 326 212 326 290', []],
   [146, 336, 470, '', [1]],
   [234, 336, 470, '', []],
-  [326, 336, 376, 'C326 444 414 444 414 376L414 336', []],
+  [414, 336, 430, 'C414 498 326 498 326 430L326 336', [2]],
 ];
 const orbit = (x, y, positive) => `<path class="orbit" d="M${x - NS} ${y}A${NS} 11 0 0 0 ${x + NS} ${y}"/><path class="orbit ${positive ? '' : 'dot'}" d="M${x - NS} ${y}A${NS} 11 0 0 1 ${x + NS} ${y}"/>`;
 const matched = (x, a, b) => `<path class="hair dot" d="M${x - NS} ${a}V${b}M${x + NS} ${a}V${b}"/>` + orbit(x, a) + orbit(x, b, true);
@@ -44,14 +45,13 @@ function shape([x, y0, y1, tail, on], pinch) {
   return [d + `L${x} ${y1}` + tail, dashed];
 }
 
-// 2. Symplectic and convex geometry: a regular pentagon and a closed billiard orbit. Papers sit where the orbit bounces.
+// 2. Quantitative symplectic geometry: a regular pentagon and a closed billiard orbit. Papers sit where the orbit bounces.
 const at5 = (radius, turn) => [270 + radius * Math.sin(turn * Math.PI / 5), 262 - radius * Math.cos(turn * Math.PI / 5)];
 const R = 208, corners = [0, 2, 4, 6, 8].map(t => at5(R, t)), bounces = [1, 3, 5, 7, 9].map(t => at5(R * Math.cos(Math.PI / 5), t));
 const closed = points => 'M' + points.map(q => q.map(v => v.toFixed(2)).join(' ')).join('L') + 'Z';
 // k, id, in progress?, bounce (0 to 4, clockwise from the upper right), radius
 const hits = [
   [2, 'vi', 0, 0, 54],
-  [3, 'tq', 1, 3, 40],
 ];
 $('level1').innerHTML = `<path d="${closed(corners)}"/><path class="orbit" d="${closed(bounces)}"/>`
   + bounces.map(([x, y]) => node(x, y)).join('')
