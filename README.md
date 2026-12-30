@@ -9,8 +9,8 @@ Pushing to `main` builds and deploys the site to GitHub Pages via
 - `talks.html`: talks, notes and service. Note PDFs live in `public/notes/`.
 - `cv/cv.html`: source of `public/cv.pdf`.
 
-To add a paper, add an `<article>` to `papers.html` and a bubble with the same id
-to `src/building.js`.
+To add a paper, add an `<article>` to `papers.html`, its title to the right
+level in `index.html`, and a bubble with the same id to `src/building.js`.
 
 ## Run locally
 
