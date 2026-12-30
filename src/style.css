@@ -35,13 +35,17 @@ header a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 body>main:not(.home){padding-block:clamp(36px,8vh,80px) 24px}
 main:not(.home)>*{max-width:680px;margin-inline:auto}main:not(.home) section{display:grid;gap:16px;padding:48px 0 12px}
 h2{margin:0;font-size:17px;line-height:1.6;font-weight:400;color:var(--mut)}
-article{padding-bottom:28px;scroll-margin-top:24px}
+article{padding-bottom:28px;scroll-margin-top:84px}
 h3{margin:0;font-size:17px;line-height:1.5;font-weight:500}
 /* A paper opened from the home page: it stands in the middle of the screen and everything else is faint */
 .room main:not(.home){padding-block:32vh 42vh!important}
-header,h1,h2,article,footer{transition:opacity .5s}
-.focus :is(body header,main:not(.home) :is(h1,h2,article:not(.t)),footer){opacity:.26}
-.focus :is(body header,article,footer):is(:hover,:focus-within){opacity:1}
+h1,h2,article,footer{transition:opacity .5s}
+.focus :is(main:not(.home) :is(h1,h2,article:not(.t)),footer){opacity:.26}
+.focus :is(article,footer):is(:hover,:focus-within){opacity:1}
+.room header{position:sticky;top:0;z-index:2;background:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;margin-bottom:10px;position:sticky;top:60px;z-index:1;background:var(--bg)}
+.bar :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--mut);font:inherit;font-size:16px;text-decoration:none;cursor:pointer}
+.bar :is(a,button):hover{color:var(--red)}
 article p{margin:0;color:var(--mut)}article .abs{margin-top:10px;color:var(--ink);max-width:42em}
 .ax{display:inline-flex;align-items:center;min-height:44px}
 sup,sub{font-size:.7em;line-height:0}

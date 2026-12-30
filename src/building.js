@@ -6,9 +6,8 @@ const $ = id => document.getElementById(id);
 // On a phone each circle carries the letter of its paper in the list below the picture
 const label = (k, x, y) => `<text x="${x}" y="${y + 9}">${document.querySelector(`article[data-k="${k}"]`).dataset.label}</text>`;
 const link = (k, id, x, y, r) => `<a href="./papers.html#${id}" tabindex="-1" data-k="${k}"><circle cx="${x}" cy="${y}" r="${r}"/></a>`;
-// A sphere is its equator and one meridian, which turns
-const turning = [];
-const sphere = (x, y, r, speed) => `<path class="hair" d="M${x - r} ${y}A${r} ${r * .24} 0 0 0 ${x + r} ${y}"/><path class="hair dot" d="M${x - r} ${y}A${r} ${r * .24} 0 0 1 ${x + r} ${y}"/><path class="hair" id="m${turning.push([x, y, r, speed]) - 1}"/>`;
+// A sphere shows its equator
+const sphere = (x, y, r) => `<path class="hair" d="M${x - r} ${y}A${r} ${r * .24} 0 0 0 ${x + r} ${y}"/><path class="hair dot" d="M${x - r} ${y}A${r} ${r * .24} 0 0 1 ${x + r} ${y}"/>`;
 const node = (x, y) => `<circle class="node" cx="${x}" cy="${y}" r="4"/>`;
 
 // 1. Contact topology: a two-level holomorphic building between Reeb orbits. Papers are spheres that have bubbled off.
@@ -32,7 +31,7 @@ const orbit = (x, y, positive) => `<path class="orbit" d="M${x - NS} ${y}A${NS} 
 const matched = (x, a, b) => `<path class="hair dot" d="M${x - NS} ${a}V${b}M${x + NS} ${a}V${b}"/>` + orbit(x, a) + orbit(x, b, true);
 $('level0').innerHTML = orbit(280, 36, true) + matched(190, 290, 336) + matched(370, 290, 336) + orbit(190, 470)
   + walls.map((_, i) => `<path id="w${i}"/><path id="d${i}" class="dash"/>`).join('')
-  + bubbles.map(([k, id, wip, s, wx, y, r]) => (wip ? sphere(wx + s * r, y, r, .35) : `<path id="b${k}"/><path class="hair" id="e${k}"/><path class="hair dot" id="f${k}"/>` + node(wx, y)) + link(k, id, wx + s * r, y, r) + label(k, wx + s * r, y - r * .62)).join('');
+  + bubbles.map(([k, id, wip, s, wx, y, r]) => (wip ? sphere(wx + s * r, y, r) : `<path id="b${k}"/><path class="hair" id="e${k}"/><path class="hair dot" id="f${k}"/>` + node(wx, y)) + link(k, id, wx + s * r, y, r) + label(k, wx + s * r, y - r * .62)).join('');
 
 // A neck is two arcs tangent to the wall and to the bubble
 function shape([x, y0, y1, tail, on], pinch) {
@@ -76,25 +75,19 @@ const hole = (x, y) => `<path d="M${x - 38} ${y - 6}Q${x} ${y + 26} ${x + 38} ${
 $('level2').innerHTML = '<path d="M60 362C60 300 130 276 200 284C262 291 290 282 344 272C424 258 486 296 486 352C486 416 418 440 344 428C290 419 262 434 200 440C120 448 60 424 60 362Z"/>'
   + hole(300, 366) + hole(400, 344)
   + instantons.map(([k, id, wip, x, y, h, r]) => {
-    // The rays are the cone over the sphere's rim, seen from the point
-    const d = y - h, c = r / d, tx = r * Math.sqrt(1 - c * c), ty = h + r * c;
-    return `<path class="hair" id="f${k}"/><path class="hair dot" d="M${x - tx} ${ty}L${x} ${y}L${x + tx} ${ty}"/>` + sphere(x, h, r, .15)
-      + `<path class="${wip ? 'dash' : ''}" d="M${x - r} ${h}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0"/>` + node(x, y) + link(k, id, x, h, r) + label(k, x, h - r * .62);
+    return `<path class="hair dot" id="c${k}"/><path class="hair" id="e${k}"/><path class="hair dot" id="f${k}"/><path class="${wip ? 'dash' : ''}" id="b${k}"/>`
+      + node(x, y) + link(k, id, x, h, r) + label(k, x, h - r * .62);
   }).join('');
 
+// A sphere gives a little for five seconds, then rests for nine
+const give = t => { const u = Math.min(1, (t + 28) % 14 / 5); return .06 * Math.sin(Math.PI * u) ** 2 * Math.sin(2 * Math.PI * u); };
 // Everything that moves, at a time in seconds
 function draw(time) {
-  turning.forEach(([x, y, r, speed], i) => {
-    // Meridians cross the front from left to right, one after the other
-    const w = r * -Math.cos((time * speed + i * .3) % 1 * Math.PI);
-    $('m' + i).setAttribute('d', `M${x} ${y - r}A${Math.abs(w)} ${r} 0 0 ${w > 0 ? 1 : 0} ${x} ${y + r}`);
-  });
-
   // The necks of work in progress tighten and relax, and never close
   walls.forEach((w, i) => { const [d, e] = shape(w, .3 - .3 * Math.cos(time * 1.4)); $('w' + i).setAttribute('d', d); $('d' + i).setAttribute('d', e); });
-  // Finished spheres take turns to give a little, once, and then all rest. They keep touching the wall at the node.
+  // Finished spheres take turns to give a little, and keep touching the wall at the node
   bubbles.filter(b => !b[2]).forEach(([k, , , s, wx, y, r], i) => {
-    const u = Math.min(1, ((time + 14 - 5 * i) % 14) / 5), e = .06 * Math.sin(Math.PI * u) ** 2 * Math.sin(2 * Math.PI * u);
+    const e = give(time - 5 * i);
     const a = r * (1 + e), b = r * (1 - e), left = wx + s * a - a;
     $('b' + k).setAttribute('d', `M${left} ${y}a${a} ${b} 0 1 1 ${2 * a} 0a${a} ${b} 0 1 1 ${-2 * a} 0`);
     $('e' + k).setAttribute('d', `M${left} ${y}a${a} ${r * .24} 0 0 0 ${2 * a} 0`);
@@ -109,14 +102,13 @@ function draw(time) {
   const u = Math.min(1, left / sides[i]), a = path[i], b = path[(i + 1) % 10];
   $('ball').setAttribute('cx', a[0] + (b[0] - a[0]) * u); $('ball').setAttribute('cy', a[1] + (b[1] - a[1]) * u);
 
-  // Curvature runs into the point, and up the cone into the sphere that bubbles off
+  // The sphere that bubbles off gives a little too. The rays are the cone over its rim, seen from the point.
   instantons.forEach(([k, , , x, y, h, r]) => {
-    let d = '';
-    for (let n = 0; n < 5; n++) {
-      const v = (time / 17 + n / 5) % 1, up = Math.max(0, v - .5) * 2, q = v < .5 ? 60 * (1 - 2 * v) : r * up, cy = y - (y - h) * up;
-      if (q > .5) d += `M${x - q} ${cy}a${q} ${q * (v < .5 ? .42 : .42 - .18 * up)} 0 1 0 ${2 * q} 0a${q} ${q * (v < .5 ? .42 : .42 - .18 * up)} 0 1 0 ${-2 * q} 0`;
-    }
-    $('f' + k).setAttribute('d', d);
+    const e = give(time), a = r * (1 + e), b = r * (1 - e), c = b / (y - h), tx = a * Math.sqrt(1 - c * c), ty = h + b * c;
+    $('c' + k).setAttribute('d', `M${x - tx} ${ty}L${x} ${y}L${x + tx} ${ty}`);
+    $('b' + k).setAttribute('d', `M${x - a} ${h}a${a} ${b} 0 1 1 ${2 * a} 0a${a} ${b} 0 1 1 ${-2 * a} 0`);
+    $('e' + k).setAttribute('d', `M${x - a} ${h}a${a} ${r * .24} 0 0 0 ${2 * a} 0`);
+    $('f' + k).setAttribute('d', `M${x - a} ${h}a${a} ${r * .24} 0 0 1 ${2 * a} 0`);
   });
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -136,6 +128,8 @@ document.querySelector('.next').onclick = () => paged.matches ? go(1) : document
 // A trackpad keeps sending events after the fingers lift: only a new push counts
 // A list too long for its place scrolls by itself first
 const inList = (e, d) => { const l = e.target.closest?.('.list'); return l && l.scrollHeight > l.clientHeight + 1 && (d > 0 ? l.scrollTop + l.clientHeight < l.scrollHeight - 1 : l.scrollTop > 0); };
+// Coming back from a paper, as #from-contact, opens on the screen of its field
+const land = () => { const i = ['contact', 'symplectic', 'gauge'].indexOf(location.hash.slice(6)); home.scrollTo({ top: i < 0 ? 0 : paged.matches ? (i + 1) * home.clientHeight : 0, behavior: 'instant' }); if (i >= 0 && !paged.matches) document.querySelectorAll('.level')[i].scrollIntoView(); };
 let time = 0, size = 0, busy = 0;
 home.addEventListener('wheel', e => {
   if (!paged.matches || e.ctrlKey || inList(e, e.deltaY)) return;
@@ -162,3 +156,6 @@ addEventListener('keydown', e => {
 });
 draw(1);
 if (!still.matches) requestAnimationFrame(function tick(now) { draw(now / 1000); requestAnimationFrame(tick); });
+if (location.hash) land();
+// The address is put together only when someone presses it, so that crawlers do not find it in the page
+document.querySelectorAll('.mail').forEach(a => a.onclick = e => { e.preventDefault(); location.href = 'mai' + 'lto:' + ['yijiepan', ['usc', 'edu'].join('.')].join(String.fromCharCode(64)); });
