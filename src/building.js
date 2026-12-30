@@ -31,14 +31,14 @@ const orbits = [
 ];
 const pinch = bubbles.map(b => b[2] ? 0 : 1); // 0: smooth neck, 1: node
 
-// On a phone the bubbles are numbered as in the list below the drawing
-const number = k => { const a = document.querySelector(`article[data-k="${k}"]`); return [...a.parentNode.children].indexOf(a) + 1; };
+// On a phone each bubble carries the letter of its paper in the list below the drawing
+const label = k => document.querySelector(`article[data-k="${k}"]`).dataset.label;
 orbits.forEach((o, level) => {
   $('level' + level).innerHTML = o + walls.map((w, i) => w[5] === level ? `<path id="w${i}"/><path id="d${i}" class="dash"/>` : '').join('')
     + bubbles.map(([id, l, wip, s, wx, y, r], k) => {
       if (l !== level) return '';
       const x = wx + s * r, q = r * .24;
-      return `<path class="hair" d="M${x - r} ${y}A${r} ${q} 0 0 0 ${x + r} ${y}"/><path class="hair dot" d="M${x - r} ${y}A${r} ${q} 0 0 1 ${x + r} ${y}"/><a href="./papers.html#${id}" tabindex="-1" data-k="${k}"><circle cx="${x}" cy="${y}" r="${r + 8}"/></a>${wip ? '' : `<circle class="node" cx="${wx}" cy="${y}" r="4"/>`}<text x="${x}" y="${y - r * .62 + 8}">${number(k)}</text>`;
+      return `<path class="hair" d="M${x - r} ${y}A${r} ${q} 0 0 0 ${x + r} ${y}"/><path class="hair dot" d="M${x - r} ${y}A${r} ${q} 0 0 1 ${x + r} ${y}"/><a href="./papers.html#${id}" tabindex="-1" data-k="${k}"><circle cx="${x}" cy="${y}" r="${r + 8}"/></a>${wip ? '' : `<circle class="node" cx="${wx}" cy="${y}" r="4"/>`}<text x="${x}" y="${y - r * .62 + 8}">${label(k)}</text>`;
     }).join('');
 });
 
