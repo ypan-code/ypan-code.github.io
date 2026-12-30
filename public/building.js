@@ -6,8 +6,8 @@ const $ = id => document.getElementById(id);
 // On a phone each circle carries the letter of its paper in the list below the picture
 const label = (k, x, y) => `<text x="${x}" y="${y + 9}">${document.querySelector(`article[data-k="${k}"]`).dataset.label}</text>`;
 const link = (k, id, x, y, r) => `<a href="./papers.html#${id}" tabindex="-1" data-k="${k}"><circle cx="${x}" cy="${y}" r="${r}"/></a>`;
-// A sphere shows its equator
-const sphere = (x, y, r) => `<path class="hair" d="M${x - r} ${y}A${r} ${r * .24} 0 0 0 ${x + r} ${y}"/><path class="hair dot" d="M${x - r} ${y}A${r} ${r * .24} 0 0 1 ${x + r} ${y}"/>`;
+// A sphere shows its equator. The lines that make up the circle of paper k carry data-p="k".
+const sphere = (k, x, y, r) => `<path class="hair" data-p="${k}" d="M${x - r} ${y}A${r} ${r * .24} 0 0 0 ${x + r} ${y}"/><path class="hair dot" data-p="${k}" d="M${x - r} ${y}A${r} ${r * .24} 0 0 1 ${x + r} ${y}"/>`;
 const node = (x, y) => `<circle class="node" cx="${x}" cy="${y}" r="4"/>`;
 
 // 1. Contact topology: a two-level holomorphic building between Reeb orbits. Papers are spheres that have bubbled off.
@@ -30,8 +30,8 @@ const walls = [
 const orbit = (x, y, positive) => `<path class="orbit" d="M${x - NS} ${y}A${NS} 11 0 0 0 ${x + NS} ${y}"/><path class="orbit ${positive ? '' : 'dot'}" d="M${x - NS} ${y}A${NS} 11 0 0 1 ${x + NS} ${y}"/>`;
 const matched = (x, a, b) => `<path class="hair dot" d="M${x - NS} ${a}V${b}M${x + NS} ${a}V${b}"/>` + orbit(x, a) + orbit(x, b, true);
 $('level0').innerHTML = orbit(280, 36, true) + matched(190, 290, 336) + matched(370, 290, 336) + orbit(190, 470)
-  + walls.map((_, i) => `<path id="w${i}"/><path id="d${i}" class="dash"/>`).join('')
-  + bubbles.map(([k, id, wip, s, wx, y, r]) => (wip ? sphere(wx + s * r, y, r) : `<path id="b${k}"/><path class="hair" id="e${k}"/><path class="hair dot" id="f${k}"/>` + node(wx, y)) + link(k, id, wx + s * r, y, r) + label(k, wx + s * r, y - r * .62)).join('');
+  + walls.map((w, i) => `<path id="w${i}"/><path data-p="${bubbles[w[4][0]]?.[0]}" id="d${i}" class="dash"/>`).join('')
+  + bubbles.map(([k, id, wip, s, wx, y, r]) => (wip ? sphere(k, wx + s * r, y, r) : `<path data-p="${k}" id="b${k}"/><path data-p="${k}" class="hair" id="e${k}"/><path data-p="${k}" class="hair dot" id="f${k}"/>` + node(wx, y)) + link(k, id, wx + s * r, y, r) + label(k, wx + s * r, y - r * .62)).join('');
 
 // A neck is two arcs tangent to the wall and to the bubble
 function shape([x, y0, y1, tail, on], pinch) {
@@ -63,7 +63,7 @@ const hits = [
 $('level1').innerHTML = `<path d="${closed(corners)}"/><path class="orbit" id="orbit"/>`
   + hits.map(([k, id, wip, b, r]) => {
     const [x, y] = at5(inner, 2 * b + 1), out = at5(inner + r * .52, 2 * b + 1);
-    return `<path class="${wip ? 'dash' : ''}" d="M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0"/>` + link(k, id, x, y, r) + label(k, ...out);
+    return `<path data-p="${k}" class="${wip ? 'dash' : ''}" d="M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0"/>` + link(k, id, x, y, r) + label(k, ...out);
   }).join('') + '<circle class="node" id="ball" r="7"/>';
 
 // 3. Gauge theory: instantons on a 4-manifold X. The curvature of each concentrates at a point, and a 4-sphere bubbles off there.
@@ -75,7 +75,7 @@ const hole = (x, y) => `<path d="M${x - 38} ${y - 6}Q${x} ${y + 26} ${x + 38} ${
 $('level2').innerHTML = '<path d="M60 362C60 300 130 276 200 284C262 291 290 282 344 272C424 258 486 296 486 352C486 416 418 440 344 428C290 419 262 434 200 440C120 448 60 424 60 362Z"/>'
   + hole(300, 366) + hole(400, 344)
   + instantons.map(([k, id, wip, x, y, h, r]) => {
-    return `<path class="hair dot" id="c${k}"/><path class="hair" id="e${k}"/><path class="hair dot" id="f${k}"/><path class="${wip ? 'dash' : ''}" id="b${k}"/>`
+    return `<path class="hair dot" id="c${k}"/><path data-p="${k}" class="hair" id="e${k}"/><path data-p="${k}" class="hair dot" id="f${k}"/><path data-p="${k}" class="${wip ? 'dash' : ''}" id="b${k}"/>`
       + node(x, y) + link(k, id, x, h, r) + label(k, x, h - r * .62);
   }).join('');
 
@@ -157,24 +157,30 @@ addEventListener('keydown', e => {
 // Opening a paper and coming back. Gives the circle of a paper and its title the names that the transition follows, and
 // returns what takes them off again.
 function lift(id) {
+  still.matches || draw(clock);
   const a = document.querySelector(`.part a[href$="#${id}"]`);
   if (!a) return () => {};
-  const k = a.dataset.k, title = document.querySelector(`.level article[data-k="${k}"] h3`), hidden = ['b', 'e', 'f'].map(c => $(c + k)).filter(Boolean);
-  const { left, top, width } = a.querySelector('circle').getBoundingClientRect(), wip = [...bubbles, ...hits, ...instantons].find(b => b[0] === +k)[2];
-  const fly = Object.assign(document.createElement('div'), { className: 'fly', innerHTML: ball(wip, k !== '2') });
-  Object.assign(fly.style, { left: left + 'px', top: top + 'px', width: width + 'px', height: width + 'px' });
+  const k = a.dataset.k, title = document.querySelector(`.level article[data-k="${k}"] h3`), hidden = [...document.querySelectorAll(`[data-p="${k}"]`)];
+  const circle = a.querySelector('circle'), at0 = circle.getBoundingClientRect(), width = at0.width, svg = a.closest('svg').getBoundingClientRect(), [x, y, r] = ['cx', 'cy', 'r'].map(n => +circle.getAttribute(n));
+  // On whole pixels, where the browser also puts the picture, so that the circle does not shift by a hair when it lands
+  const left = at0.left - svg.left + Math.round(svg.left), top = at0.top - svg.top + Math.round(svg.top);
+  const X = Math.floor(left), Y = Math.floor(top), size = Math.ceil(width) + 1, u = 2 * r / width;
+  const fly = Object.assign(document.createElement('div'), { className: 'fly', innerHTML: `<svg viewBox="${x - r - (left - X) * u} ${y - r - (top - Y) * u} ${size * u} ${size * u}">${hidden.map(e => `<path class="${e.getAttribute('class') || ''}" d="${e.getAttribute('d')}"/>`).join('')}</svg>` });
+  Object.assign(fly.style, { left: X + 'px', top: Y + 'px', width: size + 'px', height: size + 'px' });
   document.body.append(fly);
   hidden.forEach(e => e.style.visibility = 'hidden');
   title.style.viewTransitionName = 'title';
   return () => { fly.remove(); hidden.forEach(e => e.style.visibility = ''); title.style.viewTransitionName = ''; };
 }
-draw(1);
-if (!still.matches) requestAnimationFrame(function tick(now) { draw(now / 1000); requestAnimationFrame(tick); });
-const ball = (wip, sphere) => `<svg viewBox="-50 -50 100 100"><path class="${wip ? 'dash' : ''}" d="M-50 0a50 50 0 1 1 100 0a50 50 0 1 1 -100 0"/>${sphere ? '<path class="hair" d="M-50 0A50 12 0 0 0 50 0"/><path class="hair dot" d="M-50 0A50 12 0 0 1 50 0"/>' : ''}</svg>`;
+// The pictures rest while a circle is on its way, and a circle that comes back finds its place at rest
+let clock = 1, last = 0;
+const rest = () => { clock = 11; };
+draw(clock);
+if (!still.matches) requestAnimationFrame(function tick(now) { if (!document.querySelector('.fly')) draw(clock += Math.min(.1, (now - last) / 1000)); last = now; requestAnimationFrame(tick); });
 if (location.hash) land();
 const idIn = url => /papers\.html#(\w+)$/.exec(url || '')?.[1];
 const during = (e, start) => { const end = start(); e.viewTransition.finished.finally(end); };
 addEventListener('pageswap', e => { const id = idIn(e.activation?.entry.url); if (e.viewTransition && id) during(e, () => lift(id)); });
-addEventListener('pagereveal', e => { const id = idIn(window.navigation?.activation?.from?.url); if (e.viewTransition && id) during(e, () => lift(id)); });
+addEventListener('pagereveal', e => { const id = idIn(window.navigation?.activation?.from?.url); if (e.viewTransition && id) { rest(); during(e, () => lift(id)); } });
 // The address is put together only when someone presses it, so that crawlers do not find it in the page
 document.querySelectorAll('.mail').forEach(a => a.onclick = e => { e.preventDefault(); location.href = 'mai' + 'lto:' + ['yijiepan', ['usc', 'edu'].join('.')].join(String.fromCharCode(64)); });
