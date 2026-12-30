@@ -3,12 +3,13 @@ const $ = id => document.getElementById(id);
 const NS = 44; // half the width of a cylinder
 
 // id, level, in progress?, side, wall x, height, radius, neck size
+// A finished paper has bubbled off: a sphere touching the wall at a node, larger the longer the paper took. Work in progress still hangs on a neck.
 const bubbles = [
-  ['my', 0, 0, -1, 236, 130, 58, 14],
-  ['pa', 0, 0, 1, 324, 262, 48, 12],
-  ['vi', 1, 0, 1, 414, 636, 64, 14],
-  ['tq', 1, 1, -1, 146, 628, 38, 10],
-  ['bf', 2, 1, -1, 236, 1010, 50, 12],
+  ['my', 0, 0, -1, 236, 130, 70, 14],
+  ['pa', 0, 0, 1, 324, 262, 94, 12],
+  ['vi', 1, 0, 1, 414, 636, 48, 14],
+  ['tq', 1, 1, -1, 146, 628, 34, 10],
+  ['bf', 2, 1, -1, 236, 1010, 34, 10],
 ];
 // Each wall runs straight down from y0 to y1 past its bubbles, then follows the tail
 const walls = [
@@ -28,7 +29,7 @@ const orbits = [
   ends(190, 526, true) + ends(370, 526, true) + ends(280, 866),
   ends(280, 912, true),
 ];
-const pinch = bubbles.map(() => 0); // 0: smooth neck, 1: node
+const pinch = bubbles.map(b => b[2] ? 0 : 1); // 0: smooth neck, 1: node
 
 orbits.forEach((o, level) => {
   $('level' + level).innerHTML = o + walls.map((w, i) => w[5] === level ? `<path id="w${i}"/><path id="d${i}" class="dash"/>` : '').join('')
@@ -51,13 +52,12 @@ function shape([x, y0, y1, tail, on]) {
   }
   return [d + `L${x} ${y1}` + tail, dashed];
 }
-let held = -1; // the bubble under the pointer
-let curve = 0; // the bubble whose energy density is drawn
+let bump = 0; // how far the bubble behind the energy density curve has split off
 function draw() {
   walls.forEach((w, i) => { const [d, e] = shape(w); $('w' + i).setAttribute('d', d); $('d' + i).setAttribute('d', e); });
   pinch.forEach((v, k) => $('n' + k).setAttribute('opacity', Math.max(0, (v - .86) / .14)));
   // Energy density: a fixed background plus a bump whose scale goes to zero at the node
-  const t = pinch[curve], l = .5 * (1 - t) ** 1.6 + .012, H = Math.min(40, 7 / l);
+  const t = bump, l = .5 * (1 - t) ** 1.6 + .012, H = Math.min(40, 7 / l);
   let d = '';
   for (let i = 0; i <= 400; i++) { const u = (i / 200 - 1) * 2.2; d += (i ? 'L' : 'M') + i / 2 + ' ' + (55 - 13 / (1 + u * u * .9) ** 2 - H * (l * l / (l * l + u * u)) ** 2).toFixed(2); }
   $('curve').setAttribute('d', d);
@@ -65,7 +65,7 @@ function draw() {
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelectorAll('.home [data-k]').forEach(a => {
   const k = +a.dataset.k, text = document.querySelector(`article[data-k="${k}"]`);
-  const on = v => { held = v ? k : -1; text.classList.toggle('on', v); if (v && k < 2) curve = k; if (still.matches) { pinch.fill(0); if (v) pinch[k] = 1; draw(); } };
+  const on = v => text.classList.toggle('on', v);
   a.addEventListener('pointerenter', e => e.pointerType !== 'touch' && on(true));
   a.addEventListener('pointerleave', () => on(false));
   a.addEventListener('focusin', () => on(true));
@@ -105,13 +105,10 @@ function tick(now) {
   const dt = Math.min(50, now - last); last = now;
   if (!still.matches) {
     phase += dt * .00013;
-    // Each level pinches its own bubbles in turn
-    const u = phase % 1, w = u < .25 ? 0 : u < .6 ? (u - .25) / .35 : u < .78 ? 1 : 1 - (u - .78) / .22, turn = Math.floor(phase) % 2;
-    if (held < 0) curve = turn;
-    pinch.forEach((v, k) => {
-      const level = bubbles[k][1], mates = bubbles.map((_, i) => i).filter(i => bubbles[i][1] === level), aim = held >= 0 && bubbles[held][1] === level ? +(k === held) : k === mates[turn % mates.length] ? w * w * (3 - 2 * w) : 0;
-      pinch[k] += (aim - v) * (1 - Math.exp(-dt * .007));
-    });
+    const u = phase % 1, w = u < .25 ? 0 : u < .6 ? (u - .25) / .35 : u < .78 ? 1 : 1 - (u - .78) / .22;
+    bump = w * w * (3 - 2 * w);
+    // The necks of work in progress tighten and relax, and never close
+    bubbles.forEach((b, k) => { if (b[2]) pinch[k] = .55 * bump; });
     draw();
   }
   requestAnimationFrame(tick);
