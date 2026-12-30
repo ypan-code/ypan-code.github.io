@@ -26,7 +26,7 @@ h1{margin:0;font-size:40px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 .level p a{white-space:nowrap}.list{display:contents}.part text{display:none;fill:var(--ink);font-size:25px;text-anchor:middle}
 .part path{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .part .hair{stroke:var(--hair);stroke-width:1}.part .dot{stroke-dasharray:2 5}.part .dash{stroke-dasharray:6 6}.part .orbit{stroke:var(--red);stroke-width:2}
-.part .sweep{stroke-width:1.2}.part circle{fill:transparent}.part .node{fill:var(--red)}
+.part circle{fill:transparent}.part .node{fill:var(--red)}
 
 /* Papers, talks and notes */
 header,body>main:not(.home),footer{max-width:1040px;margin:auto;padding-inline:24px}
