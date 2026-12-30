@@ -5,11 +5,11 @@ const NS = 44; // half the width of a cylinder
 // id, level, in progress?, side, wall x, height, radius, neck size
 // A finished paper has bubbled off: a sphere touching the wall at a node, larger the longer the paper took. Work in progress still hangs on a neck.
 const bubbles = [
-  ['my', 0, 0, -1, 236, 130, 70, 14],
+  ['my', 0, 0, -1, 236, 130, 73, 14],
   ['pa', 0, 0, 1, 324, 262, 94, 12],
-  ['vi', 1, 0, 1, 414, 636, 48, 14],
-  ['tq', 1, 1, -1, 146, 628, 34, 10],
-  ['bf', 2, 1, -1, 236, 1010, 34, 10],
+  ['vi', 1, 0, 1, 414, 636, 54, 14],
+  ['tq', 1, 1, -1, 146, 628, 40, 10],
+  ['bf', 2, 1, -1, 236, 1010, 40, 10],
 ];
 // Each wall runs straight down from y0 to y1 past its bubbles, then follows the tail
 const walls = [
@@ -31,12 +31,14 @@ const orbits = [
 ];
 const pinch = bubbles.map(b => b[2] ? 0 : 1); // 0: smooth neck, 1: node
 
+// On a phone the bubbles are numbered as in the list below the drawing
+const number = k => { const a = document.querySelector(`article[data-k="${k}"]`); return [...a.parentNode.children].indexOf(a) + 1; };
 orbits.forEach((o, level) => {
   $('level' + level).innerHTML = o + walls.map((w, i) => w[5] === level ? `<path id="w${i}"/><path id="d${i}" class="dash"/>` : '').join('')
-    + bubbles.map(([id, l, , s, wx, y, r], k) => {
+    + bubbles.map(([id, l, wip, s, wx, y, r], k) => {
       if (l !== level) return '';
       const x = wx + s * r, q = r * .24;
-      return `<path class="hair" d="M${x - r} ${y}A${r} ${q} 0 0 0 ${x + r} ${y}"/><path class="hair dot" d="M${x - r} ${y}A${r} ${q} 0 0 1 ${x + r} ${y}"/><a href="./papers.html#${id}" tabindex="-1" data-k="${k}"><circle cx="${x}" cy="${y}" r="${r + 8}"/></a><circle class="node" id="n${k}" cx="${wx}" cy="${y}" r="4" opacity="0"/>`;
+      return `<path class="hair" d="M${x - r} ${y}A${r} ${q} 0 0 0 ${x + r} ${y}"/><path class="hair dot" d="M${x - r} ${y}A${r} ${q} 0 0 1 ${x + r} ${y}"/><a href="./papers.html#${id}" tabindex="-1" data-k="${k}"><circle cx="${x}" cy="${y}" r="${r + 8}"/></a>${wip ? '' : `<circle class="node" cx="${wx}" cy="${y}" r="4"/>`}<text x="${x}" y="${y - r * .62 + 8}">${number(k)}</text>`;
     }).join('');
 });
 
@@ -52,15 +54,8 @@ function shape([x, y0, y1, tail, on]) {
   }
   return [d + `L${x} ${y1}` + tail, dashed];
 }
-let bump = 0; // how far the bubble behind the energy density curve has split off
 function draw() {
   walls.forEach((w, i) => { const [d, e] = shape(w); $('w' + i).setAttribute('d', d); $('d' + i).setAttribute('d', e); });
-  pinch.forEach((v, k) => $('n' + k).setAttribute('opacity', Math.max(0, (v - .86) / .14)));
-  // Energy density: a fixed background plus a bump whose scale goes to zero at the node
-  const t = bump, l = .5 * (1 - t) ** 1.6 + .012, H = Math.min(40, 7 / l);
-  let d = '';
-  for (let i = 0; i <= 400; i++) { const u = (i / 200 - 1) * 2.2; d += (i ? 'L' : 'M') + i / 2 + ' ' + (55 - 13 / (1 + u * u * .9) ** 2 - H * (l * l / (l * l + u * u)) ** 2).toFixed(2); }
-  $('curve').setAttribute('d', d);
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelectorAll('.home [data-k]').forEach(a => {
@@ -77,9 +72,11 @@ const at = () => Math.round(home.scrollTop / home.clientHeight);
 const go = i => home.scrollTo({ top: i * home.clientHeight, behavior: still.matches ? 'auto' : 'smooth' });
 document.querySelector('.next').onclick = () => paged.matches ? go(1) : document.querySelector('.level').scrollIntoView();
 // A trackpad keeps sending events after the fingers lift: only a new push counts
+// A list too long for its place scrolls by itself first
+const inList = (e, d) => { const l = e.target.closest?.('.list'); return l && l.scrollHeight > l.clientHeight + 1 && (d > 0 ? l.scrollTop + l.clientHeight < l.scrollHeight - 1 : l.scrollTop > 0); };
 let time = 0, size = 0, busy = 0;
 home.addEventListener('wheel', e => {
-  if (!paged.matches || e.ctrlKey) return;
+  if (!paged.matches || e.ctrlKey || inList(e, e.deltaY)) return;
   e.preventDefault();
   const now = performance.now(), a = Math.abs(e.deltaY), push = now - time > 150 || a > size + 4 || (a >= 50 && a >= size);
   time = now; size = a;
@@ -92,7 +89,8 @@ home.addEventListener('touchstart', e => { from = e.touches.length === 1 ? e.tou
 home.addEventListener('touchmove', e => {
   if (from === null || !paged.matches) return;
   const d = from - e.touches[0].clientY;
-  if (Math.abs(d) > 12) { go(at() + Math.sign(d)); from = null; }
+  if (Math.abs(d) > 12 && inList(e, d)) from = null;
+  else if (Math.abs(d) > 12) { go(at() + Math.sign(d)); from = null; }
 }, { passive: true });
 addEventListener('keydown', e => {
   if (!paged.matches || !home.clientHeight || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -106,9 +104,8 @@ function tick(now) {
   if (!still.matches) {
     phase += dt * .00013;
     const u = phase % 1, w = u < .25 ? 0 : u < .6 ? (u - .25) / .35 : u < .78 ? 1 : 1 - (u - .78) / .22;
-    bump = w * w * (3 - 2 * w);
     // The necks of work in progress tighten and relax, and never close
-    bubbles.forEach((b, k) => { if (b[2]) pinch[k] = .55 * bump; });
+    bubbles.forEach((b, k) => { if (b[2]) pinch[k] = .55 * w * w * (3 - 2 * w); });
     draw();
   }
   requestAnimationFrame(tick);
