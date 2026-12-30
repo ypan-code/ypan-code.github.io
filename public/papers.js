@@ -37,7 +37,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && bar.isConnected) fa
 addEventListener('hashchange', focus);
 focus();
 document.fonts?.ready.then(focus);
-const during = (e, start) => { const end = start(); e.viewTransition.finished.finally(end); };
+const during = (e, start) => { const end = start(); e.viewTransition.finished.finally(end); addEventListener('pagehide', end, { once: true }); };
 const isHome = url => url && /\/(index\.html)?$/.test(new URL(url).pathname);
 addEventListener('pageswap', e => { if (e.viewTransition && isHome(e.activation?.entry.url)) during(e, catchTitle); });
 addEventListener('pagereveal', e => { if (e.viewTransition && isHome(window.navigation?.activation?.from?.url)) during(e, catchTitle); });

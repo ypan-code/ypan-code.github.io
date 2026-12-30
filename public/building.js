@@ -179,7 +179,7 @@ draw(clock);
 if (!still.matches) requestAnimationFrame(function tick(now) { if (!document.querySelector('.fly')) draw(clock += Math.min(.1, (now - last) / 1000)); last = now; requestAnimationFrame(tick); });
 if (location.hash) land();
 const idIn = url => /papers\.html#(\w+)$/.exec(url || '')?.[1];
-const during = (e, start) => { const end = start(); e.viewTransition.finished.finally(end); };
+const during = (e, start) => { const end = start(); e.viewTransition.finished.finally(end); addEventListener('pagehide', end, { once: true }); };
 addEventListener('pageswap', e => { const id = idIn(e.activation?.entry.url); if (e.viewTransition && id) during(e, () => lift(id)); });
 addEventListener('pagereveal', e => { const id = idIn(window.navigation?.activation?.from?.url); if (e.viewTransition && id) { rest(); during(e, () => lift(id)); } });
 // The address is put together only when someone presses it, so that crawlers do not find it in the page
