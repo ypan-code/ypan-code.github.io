@@ -1,11 +1,16 @@
 # Yijie Pan — personal website
 
-Source for my academic website, built with React, Vite, and Tailwind CSS.
+Source for my academic website: plain HTML, CSS and one script, built with Vite.
 Pushing to `main` builds and deploys the site to GitHub Pages via
 `.github/workflows/deploy.yml`.
 
-Papers, notes, and talks are listed in the `projects`, `notes`, and `talks`
-arrays at the top of `src/App.tsx`; note PDFs live in `public/notes/`.
+- `index.html`: home page. The building is drawn by `src/building.js`.
+- `papers.html`: papers and abstracts.
+- `talks.html`: talks, notes and service. Note PDFs live in `public/notes/`.
+- `cv/cv.html`: source of `public/cv.pdf`.
+
+To add a paper, add an `<article>` to `papers.html` and a bubble with the same id
+to `src/building.js`.
 
 ## Run locally
 

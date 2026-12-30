@@ -1,0 +1,35 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121214);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a3a3a8);--hair:light-dark(#b9b9b9,#5a5a60);--red:light-dark(#d2281e,#ff6a5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Albert Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--hair);text-decoration-thickness:1px;text-underline-offset:.25em}
+a:hover{color:var(--red);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+h1{margin:0;font-size:40px;line-height:1.1;font-weight:500;letter-spacing:-.01em}
+
+/* Home: one screen, the building beside a short profile */
+.home{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:0 64px;max-width:1040px;min-height:100vh;margin:auto;padding:24px;align-items:center}
+.who p{margin:18px 0 22px}
+.who nav a{display:flex;align-items:center;min-height:38px;width:max-content;text-decoration:none}
+.key{margin-top:56px}.key svg{display:block;width:160px;height:45px;overflow:visible}
+.key p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--mut)}
+#building{display:block;width:100%;height:calc(100vh - 48px);min-height:660px;max-height:1100px;overflow:visible}
+#building path,.key path{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
+#building .hair{stroke:var(--hair);stroke-width:1}#building .dot{stroke-dasharray:2 5}#building .dash{stroke-dasharray:6 6}#building .orbit{stroke:var(--red);stroke-width:2}
+#building text{fill:var(--ink);font-size:23px}#building .field text{fill:var(--mut)}
+#building a{text-decoration:none}#building circle{fill:transparent}#building .node{fill:var(--red)}
+#building a:hover text,#building a:focus text{fill:var(--red)}
+
+/* Papers, talks and notes */
+header,body>main:not(.home),footer{max-width:1040px;margin:auto;padding-inline:24px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 28px;padding-top:16px}
+header a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}header nav{display:flex;flex-wrap:wrap;gap:0 24px;color:var(--mut)}
+body>main:not(.home){padding-block:clamp(36px,8vh,80px) 24px}
+section{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:12px 48px;padding:48px 0 12px}
+h2{margin:0;font-size:17px;line-height:1.6;font-weight:400;color:var(--mut)}
+article{padding-bottom:28px;scroll-margin-top:24px}
+h3{margin:0;font-size:17px;line-height:1.5;font-weight:500}article:target h3{color:var(--red)}
+article p{margin:0;color:var(--mut)}article .abs{margin-top:10px;color:var(--ink);max-width:42em}
+.ax{display:inline-flex;align-items:center;min-height:44px}
+sup,sub{font-size:.7em;line-height:0}
+footer{display:flex;flex-wrap:wrap;gap:4px 28px;padding-block:32px 48px;color:var(--mut);font-size:15px}
+@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr);min-height:0;gap:32px}.key{margin-top:28px}.who nav{display:flex;flex-wrap:wrap;gap:0 24px}.who nav a{min-height:44px}#building{height:auto;min-height:0;max-height:none;max-width:520px;margin:auto}#building text{font-size:25px}section{grid-template-columns:minmax(0,1fr)}}
