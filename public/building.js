@@ -154,8 +154,27 @@ addEventListener('keydown', e => {
   const to = e.key === 'Home' ? 0 : e.key === 'End' ? 9 : at() + (['ArrowDown', 'PageDown'].includes(e.key) || (space && !e.shiftKey) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) || space ? -1 : NaN);
   if (!Number.isNaN(to)) { e.preventDefault(); go(to); }
 });
+// Opening a paper and coming back. Gives the circle of a paper and its title the names that the transition follows, and
+// returns what takes them off again.
+function lift(id) {
+  const a = document.querySelector(`.part a[href$="#${id}"]`);
+  if (!a) return () => {};
+  const k = a.dataset.k, title = document.querySelector(`.level article[data-k="${k}"] h3`), hidden = ['b', 'e', 'f'].map(c => $(c + k)).filter(Boolean);
+  const { left, top, width } = a.querySelector('circle').getBoundingClientRect(), wip = [...bubbles, ...hits, ...instantons].find(b => b[0] === +k)[2];
+  const fly = Object.assign(document.createElement('div'), { className: 'fly', innerHTML: ball(wip, k !== '2') });
+  Object.assign(fly.style, { left: left + 'px', top: top + 'px', width: width + 'px', height: width + 'px' });
+  document.body.append(fly);
+  hidden.forEach(e => e.style.visibility = 'hidden');
+  title.style.viewTransitionName = 'title';
+  return () => { fly.remove(); hidden.forEach(e => e.style.visibility = ''); title.style.viewTransitionName = ''; };
+}
 draw(1);
 if (!still.matches) requestAnimationFrame(function tick(now) { draw(now / 1000); requestAnimationFrame(tick); });
+const ball = (wip, sphere) => `<svg viewBox="-50 -50 100 100"><path class="${wip ? 'dash' : ''}" d="M-50 0a50 50 0 1 1 100 0a50 50 0 1 1 -100 0"/>${sphere ? '<path class="hair" d="M-50 0A50 12 0 0 0 50 0"/><path class="hair dot" d="M-50 0A50 12 0 0 1 50 0"/>' : ''}</svg>`;
 if (location.hash) land();
+const idIn = url => /papers\.html#(\w+)$/.exec(url || '')?.[1];
+const during = (e, start) => { const end = start(); e.viewTransition.finished.finally(end); };
+addEventListener('pageswap', e => { const id = idIn(e.activation?.entry.url); if (e.viewTransition && id) during(e, () => lift(id)); });
+addEventListener('pagereveal', e => { const id = idIn(window.navigation?.activation?.from?.url); if (e.viewTransition && id) during(e, () => lift(id)); });
 // The address is put together only when someone presses it, so that crawlers do not find it in the page
 document.querySelectorAll('.mail').forEach(a => a.onclick = e => { e.preventDefault(); location.href = 'mai' + 'lto:' + ['yijiepan', ['usc', 'edu'].join('.')].join(String.fromCharCode(64)); });
