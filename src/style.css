@@ -6,7 +6,7 @@ a:hover{color:var(--red);text-decoration-color:currentColor}
 :focus-visible{outline:2px solid var(--red);outline-offset:4px}
 h1{margin:0;font-size:40px;line-height:1.1;font-weight:500;letter-spacing:-.01em}
 
-/* Home: full screens, the profile and then one level of the building on each. No screen shows any of the next. */
+/* Home: full screens, the profile and then one picture for each field. No screen shows any of the next. */
 .home{height:100vh;height:100dvh;overflow:hidden auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:none;touch-action:pinch-zoom}
 .home>section{position:relative;display:flex;flex-direction:column;justify-content:center;height:100%;padding:24px;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
 .who>:not(.next){width:100%;max-width:560px;margin-inline:auto}
