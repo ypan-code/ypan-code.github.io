@@ -66,29 +66,32 @@ document.querySelectorAll('#building a[data-k]').forEach(a => {
   a.onpointerenter = a.onfocus = () => on(true);
   a.onpointerleave = a.onblur = () => on(false);
 });
-// On a phone the profile fills the first screen. Only the top Reeb orbit shows below it, and the building draws itself downwards on scroll.
-const narrow = matchMedia('(max-width: 820px)'), fig = $('building');
-function reveal() {
-  if (!narrow.matches || still.matches) { fig.style.clipPath = ''; return; }
-  const b = fig.getBoundingClientRect(), vh = innerHeight, end = document.documentElement.scrollHeight - vh;
-  const left = Math.max(0, end - scrollY), line = vh * (1 - .3 * Math.min(1, left / 220));
-  const vhPeek = 104; // what shows below the profile before any scrolling
-  const shown = Math.max(vhPeek, line - b.top);
-  fig.style.clipPath = shown < b.height ? `inset(-40px -60px ${b.height - shown}px -60px)` : '';
-  // With no pointer, the bubble in the middle of the screen is the one that splits off
-  const mid = (vh * .45 - b.top) * 1140 / b.height + 14;
-  let best = 0;
-  bubbles.forEach((q, k) => { if (Math.abs(q[5] - mid) < Math.abs(bubbles[best][5] - mid)) best = k; });
-  if (!held) sel = best;
-}
-addEventListener('scroll', reveal, { passive: true });
-addEventListener('resize', reveal);
-reveal();
+// The home page is two screens. Any scroll, swipe or key moves a whole screen at once.
+const home = $('top'), paged = matchMedia('(min-height: 560px)');
+const go = down => home.scrollTo({ top: down ? home.clientHeight : 0, behavior: still.matches ? 'auto' : 'smooth' });
+document.querySelector('.next').onclick = () => paged.matches ? go(true) : document.querySelector('.fig').scrollIntoView();
+home.addEventListener('wheel', e => {
+  if (!paged.matches || e.ctrlKey) return;
+  e.preventDefault();
+  if (Math.abs(e.deltaY) > 3) go(e.deltaY > 0);
+}, { passive: false });
+let from = null;
+home.addEventListener('touchstart', e => { from = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+home.addEventListener('touchmove', e => {
+  if (from === null || !paged.matches) return;
+  const d = from - e.touches[0].clientY;
+  if (Math.abs(d) > 12) { go(d > 0); from = null; }
+}, { passive: true });
+addEventListener('keydown', e => {
+  if (!paged.matches || !home.clientHeight || e.ctrlKey || e.metaKey || e.altKey) return;
+  const down = ['ArrowDown', 'PageDown', 'End'].includes(e.key) || (e.key === ' ' && !e.shiftKey && !e.target.closest?.('a, button'));
+  if (down || ['ArrowUp', 'PageUp', 'Home'].includes(e.key)) { e.preventDefault(); go(down); }
+});
 let last = 0, phase = 0;
 function tick(now) {
   const dt = Math.min(50, now - last); last = now;
   if (!still.matches) {
-    if (!held) { phase += dt * .00013; if (!narrow.matches) sel = Math.floor(phase) % bubbles.length; }
+    if (!held) { phase += dt * .00013; sel = Math.floor(phase) % bubbles.length; }
     const u = phase % 1, w = held ? 1 : u < .25 ? 0 : u < .6 ? (u - .25) / .35 : u < .78 ? 1 : 1 - (u - .78) / .22, aim = w * w * (3 - 2 * w);
     pinch.forEach((v, k) => pinch[k] += ((k === sel ? aim : 0) - v) * (1 - Math.exp(-dt * .007)));
     draw();
