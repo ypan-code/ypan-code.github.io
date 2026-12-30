@@ -1,4 +1,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121214);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a3a3a8);--hair:light-dark(#b9b9b9,#5a5a60);--red:light-dark(#d2281e,#ff6a5e)}
+/* Browsers from before light-dark() */
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#fff;--ink:#111;--mut:#666;--hair:#b9b9b9;--red:#d2281e}
+@media(prefers-color-scheme:dark){:root{--bg:#121214;--ink:#f2f2f2;--mut:#a3a3a8;--hair:#5a5a60;--red:#ff6a5e}}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Albert Sans",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration-color:var(--hair);text-decoration-thickness:1px;text-underline-offset:.25em}
